@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEXICON CINEMA — Interactive Grammar Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Custom Cinematic Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Ambient Cinema Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <!-- Screen Reader Live Announcer -->
+  <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 16:9 Responsive Cinematic Stage -->
+  <main class="stage-wrapper" role="main" aria-label="Cinematic Grammar Game">
+    <div class="cinema-stage" id="cinemaStage">
+      <!-- Top HUD Bar -->
+      <header class="hud-bar">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">16:9</span>
+          <h1 class="brand-title">LEXICON <span>CINEMA</span></h1>
+        </div>
+
+        <div class="hud-stats" aria-label="Game Progress and Score">
+          <div class="stat-pill" id="questionCounterPill" aria-label="Current Question">
+            <span class="stat-label">SCENE</span>
+            <span class="stat-value" id="questionCounter">01 / 10</span>
+          </div>
+          <div class="stat-pill score-pill" aria-label="Total Marks">
+            <span class="stat-label">TOTAL MARKS</span>
+            <span class="stat-value" id="totalMarks">0 / 100</span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button
+            type="button"
+            class="icon-btn"
+            id="cursorToggleBtn"
+            aria-pressed="true"
+            aria-label="Toggle custom cinematic cursor"
+            title="Toggle Custom Cursor (C)"
+          >
+            <span aria-hidden="true">✦</span> Cursor
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="soundToggleBtn"
+            aria-pressed="true"
+            aria-label="Toggle sound effects"
+            title="Toggle Sound (M)"
+          >
+            <span id="soundIcon" aria-hidden="true">🔊</span> Sound
+          </button>
+        </div>
+      </header>
+
+      <!-- Progress Bar -->
+      <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- SCREEN 1: START SCREEN -->
+      <section class="screen screen-start active" id="startScreen" aria-labelledby="startHeading">
+        <div class="start-content">
+          <p class="eyebrow">INTERACTIVE ENGLISH GRAMMAR EXPERIENCE</p>
+          <h2 id="startHeading" class="hero-title">Master the Art of Grammar</h2>
+          <p class="hero-subtitle">
+            Test your skills across 10 cinematic scenes. Get <strong>+10 marks</strong> on your first try,
+            or use your <strong>Second Chance (+5 marks)</strong> if you slip. Hints and Answer Reveal are always at your fingertips.
+          </p>
+
+          <div class="feature-chips" aria-label="Game Features">
+            <span class="chip">⚡ Second Chance Mode</span>
+            <span class="chip">💡 Smart Hints</span>
+            <span class="chip">👁️ Reveal Answer</span>
+            <span class="chip">⌨️ Full Keyboard Access</span>
+          </div>
+
+          <button type="button" class="primary-cta" id="startGameBtn">
+            <span>START THE QUEST</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <p class="kbd-tip">
+            Keyboard shortcuts: <kbd>1</kbd>–<kbd>4</kbd> Select &nbsp;•&nbsp; <kbd>H</kbd> Hint &nbsp;•&nbsp; <kbd>A</kbd> Answer &nbsp;•&nbsp; <kbd>Enter</kbd> Next
+          </p>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: QUIZ SCREEN -->
+      <section class="screen screen-quiz" id="quizScreen" aria-labelledby="questionText" hidden>
+        <div class="quiz-top-meta">
+          <span class="category-tag" id="categoryTag">TENSES</span>
+          <div class="chances-indicator" id="chancesIndicator" aria-label="Remaining chances for this question">
+            <span class="chance-label">CHANCES:</span>
+            <span class="chance-dot active" id="chanceDot1" aria-hidden="true"></span>
+            <span class="chance-dot active" id="chanceDot2" aria-hidden="true"></span>
+            <span class="chance-text" id="chanceText">2 Left</span>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question-text" id="questionText">Loading question...</h2>
+        </div>
+
+        <!-- Feedback Banner (Wrong / Second Chance / Revealed) -->
+        <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite" hidden>
+          <span class="feedback-icon" id="feedbackIcon" aria-hidden="true"></span>
+          <p class="feedback-message" id="feedbackMessage"></p>
+        </div>
+
+        <!-- Hint Box -->
+        <div class="hint-box" id="hintBox" role="note" aria-live="polite" hidden>
+          <span class="hint-badge">💡 HINT</span>
+          <p class="hint-text" id="hintText"></p>
+        </div>
+
+        <!-- Options Grid -->
+        <div class="options-grid" id="optionsGrid" role="group" aria-label="Answer Choices">
+          <!-- Buttons injected dynamically by script.js -->
+        </div>
+
+        <!-- Action Footer -->
+        <footer class="quiz-actions">
+          <div class="helper-actions">
+            <button type="button" class="secondary-btn" id="hintBtn" aria-controls="hintBox" aria-expanded="false">
+              <span aria-hidden="true">💡</span> Show Hint <kbd>H</kbd>
+            </button>
+            <button type="button" class="secondary-btn reveal-btn" id="revealBtn">
+              <span aria-hidden="true">👁️</span> Show Correct Answer <kbd>A</kbd>
+            </button>
+          </div>
+
+          <button type="button" class="next-btn" id="nextBtn" disabled>
+            <span>Next Scene</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- SCREEN 3: END / RESULTS SCREEN -->
+      <section class="screen screen-end" id="endScreen" aria-labelledby="endHeading" hidden>
+        <div class="end-content">
+          <p class="eyebrow">FINALE • PERFORMANCE REPORT</p>
+          <h2 id="endHeading" class="hero-title">Quest Complete!</h2>
+          <p class="rank-badge" id="rankBadge">GRAMMAR MAESTRO</p>
+
+          <div class="score-showcase" aria-label="Final Score Summary">
+            <div class="final-score-circle">
+              <span class="final-score-num" id="finalScoreNum">0</span>
+              <span class="final-score-total">/ 100 MARKS</span>
+            </div>
+
+            <div class="breakdown-grid">
+              <div class="breakdown-card">
+                <span class="b-val" id="statFirstTry">0</span>
+                <span class="b-lbl">1st Try (+10)</span>
+              </div>
+              <div class="breakdown-card">
+                <span class="b-val" id="statSecondTry">0</span>
+                <span class="b-lbl">2nd Chance (+5)</span>
+              </div>
+              <div class="breakdown-card">
+                <span class="b-val" id="statMissed">0</span>
+                <span class="b-lbl">Missed / Revealed</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="primary-cta" id="restartBtn">
+            <span>PLAY AGAIN</span>
+            <span class="cta-arrow" aria-hidden="true">↻</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CINEMATIC "CORRECT!" POPUP MODAL -->
+      <div
+        class="modal-overlay"
+        id="correctModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        aria-describedby="modalExplanation"
+        hidden
+      >
+        <div class="modal-card">
+          <div class="modal-glow" aria-hidden="true"></div>
+          <div class="modal-checkmark" aria-hidden="true">✓</div>
+          <p class="modal-kicker" id="modalKicker">FIRST TRY BONUS • +10 MARKS</p>
+          <h3 class="modal-title" id="modalTitle">CORRECT!</h3>
+          <p class="modal-answer-preview" id="modalAnswerPreview"></p>
+          <p class="modal-explanation" id="modalExplanation"></p>
+          <button type="button" class="primary-cta modal-cta" id="modalNextBtn">
+            <span id="modalNextLabel">CONTINUE TO NEXT SCENE</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
