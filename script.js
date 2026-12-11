@@ -14,8 +14,8 @@ const QUESTIONS = [
   {
     category: "Tenses",
     question: "By the time we reached the cinema hall, the movie _____ already _____.",
-    options: ["has / started", "had / started", "was / starting", "will / start"],
-    correctIndex: 1,
+    options: ["had / started", "has / started", "was / starting", "will / start"],
+    correctIndex: 2,
     hint: "Use the Past Perfect tense for an action completed before another past action.",
     explanation: "'Had started' (Past Perfect) shows the movie began before the past moment you reached the hall."
   },
